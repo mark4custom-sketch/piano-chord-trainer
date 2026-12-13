@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17212b">
+<title>ピアノ・コードトレーナー</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#1b2935;--panel2:#223442;--text:#f4f7fa;--muted:#aebdca;--accent:#6ed0ae;--line:#354957;--good:#9ce4c4}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#15232d,#101820 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-size:14px;color:var(--muted);letter-spacing:.08em}.stats{font-size:13px;color:var(--muted)}h1{font-size:24px;margin:4px 0 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 28px #0002}.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.08em}.question{text-align:center;padding:12px 0 4px}.chord{font-size:clamp(44px,12vw,68px);font-weight:800;letter-spacing:.02em;margin:10px 0}.sub{color:var(--muted);font-size:14px}.progress{height:6px;background:#344653;border-radius:9px;overflow:hidden;margin:16px 0}.bar{height:100%;width:100%;background:var(--accent);transition:width .2s linear}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button,select{font:inherit;border-radius:12px;border:1px solid var(--line);padding:12px 15px;background:var(--panel2);color:var(--text);min-height:46px}button{cursor:pointer}button.primary{background:var(--accent);color:#10221c;border-color:var(--accent);font-weight:750}button:active{transform:scale(.98)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.answer{margin-top:14px}.answer[hidden]{display:none}.notes{font-size:22px;font-weight:750;text-align:center;margin:10px 0}.detail{text-align:center;color:var(--muted);font-size:13px;line-height:1.7}.keyboard-wrap{overflow-x:auto;padding:8px 0 2px}.keyboard{height:146px;min-width:560px;display:flex;position:relative;margin:0 auto;width:100%;max-width:680px}.whitekey{position:relative;flex:1;background:#f8fafc;border:1px solid #687783;border-radius:0 0 6px 6px;color:#25313a;height:142px}.whitekey.active{background:#81d8b6}.whitekey .lab{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:11px}.blackkey{position:absolute;top:0;width:5.1%;height:88px;background:#202b35;border:1px solid #080d12;border-radius:0 0 5px 5px;z-index:2;color:white;transform:translateX(-50%)}.blackkey.active{background:#238765}.blackkey .lab{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:10px}.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}select{width:100%;background:#223442}.checkrow{display:flex;gap:9px;align-items:center;font-size:14px;margin-top:13px}.checkrow input{width:18px;height:18px;accent-color:var(--accent)}.section-title{font-weight:750;margin-bottom:12px}.small{font-size:12px;color:var(--muted);line-height:1.6}.pill{display:inline-block;border:1px solid var(--line);padding:5px 9px;border-radius:99px;font-size:12px;color:var(--muted)}.scoreline{display:flex;justify-content:space-between;align-items:center;gap:10px}.history{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.history span{background:#263946;border-radius:8px;padding:6px 9px;font-size:12px}.hidden{display:none!important}@media(max-width:480px){main{padding:17px 12px 30px}.card{padding:15px}.settings{grid-template-columns:1fr 1fr}.top{align-items:flex-start}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<main>
+ <header class="top"><div><div class="brand">PIANO PRACTICE</div><h1>コードトレーナー</h1></div><div class="stats">正解 <b id="score">0</b> / <b id="total">0</b></div></header>
+ <section class="card">
+  <div class="scoreline"><span class="pill" id="modeLabel">セブンスコード</span><span class="eyebrow" id="status">QUESTION 1</span></div>
+  <div class="question"><div class="eyebrow">このコードを鍵盤で押さえてみよう</div><div class="chord" id="question">Cmaj7</div><div class="sub" id="countdown">5秒後に答えを表示</div></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="actions"><button class="primary" id="reveal">答えを見る</button><button id="next">次の問題 →</button></div>
+ </section>
+ <section class="card answer" id="answer" hidden>
+  <div class="section-title">正解の押さえ方</div>
+  <div class="notes" id="notes"></div>
+  <div class="keyboard-wrap"><div class="keyboard" id="keyboard" aria-label="鍵盤図"></div></div>
+  <div class="detail" id="detail"></div>
+  <div class="actions" style="margin-top:14px"><button id="play">♪ 音を聴く</button><button id="mark">このコードを苦手リストに追加</button></div>
+ </section>
+ <section class="card">
+  <div class="section-title">練習設定</div>
+  <div class="settings">
+   <label class="field">出題するコード<select id="level"><option value="triad">基本（三和音）</option><option value="seventh" selected>セブンスコード</option><option value="jazz">ジャズ応用</option><option value="all">全部</option><option value="weak">苦手リストから</option></select></label>
+   <label class="field">答えの表示<select id="delay"><option value="3">3秒</option><option value="5" selected>5秒</option><option value="8">8秒</option><option value="10">10秒</option><option value="15">15秒</option><option value="manual">手動</option></select></label>
+   <label class="field">音名の表記<select id="notation"><option value="flat" selected>♭を優先</option><option value="sharp">♯を優先</option></select></label>
+   <label class="field">鍵盤の表示<select id="range"><option value="one" selected>1オクターブ＋</option><option value="two">2オクターブ</option></select></label>
+  </div>
+  <label class="checkrow"><input type="checkbox" id="auto" checked> 問題を自動で次々に出題する</label>
+  <p class="small">まずは答えを見る前にピアノで押さえてみましょう。鍵盤図は基本形（ルートポジション）です。右手の指番号は一般的な目安です。</p>
+ </section>
+ <section class="card">
+  <div class="scoreline"><div class="section-title" style="margin:0">苦手コード</div><button id="clearWeak">リストをクリア</button></div>
+  <div class="history" id="weakList"><span>まだ登録されていません</span></div>
+  <p class="small">答えを表示したあと「苦手リストに追加」を押すと、苦手なコードだけを繰り返し練習できます。</p>
+ </section>
+ <p class="small" style="text-align:center">このアプリはブラウザ内で動作します。インターネット接続なしでも、保存したHTMLファイルから利用できます。</p>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const pitchSharp=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const pitchFlat=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const defs={
+ maj:{label:'メジャー',suffix:'',ints:[0,4,7],formula:'1・3・5'},
+ min:{label:'マイナー',suffix:'m',ints:[0,3,7],formula:'1・♭3・5'},
+ dim:{label:'ディミニッシュ',suffix:'dim',ints:[0,3,6],formula:'1・♭3・♭5'},
+ aug:{label:'オーギュメント',suffix:'aug',ints:[0,4,8],formula:'1・3・♯5'},
+ maj7:{label:'メジャーセブンス',suffix:'maj7',ints:[0,4,7,11],formula:'1・3・5・7'},
+ m7:{label:'マイナーセブンス',suffix:'m7',ints:[0,3,7,10],formula:'1・♭3・5・♭7'},
+ dom7:{label:'ドミナントセブンス',suffix:'7',ints:[0,4,7,10],formula:'1・3・5・♭7'},
+ halfdim:{label:'ハーフディミニッシュ',suffix:'m7♭5',ints:[0,3,6,10],formula:'1・♭3・♭5・♭7'},
+ dim7:{label:'ディミニッシュセブンス',suffix:'dim7',ints:[0,3,6,9],formula:'1・♭3・♭5・♭♭7'},
+ mMaj7:{label:'マイナー・メジャーセブンス',suffix:'mMaj7',ints:[0,3,7,11],formula:'1・♭3・5・7'},
+ nine:{label:'ナインス',suffix:'9',ints:[0,4,7,10,14],formula:'1・3・5・♭7・9'}
+};
+const groups={triad:['maj','min','dim','aug'],seventh:['maj7','m7','dom7'],jazz:['halfdim','dim7','mMaj7','nine'],all:Object.keys(defs)};
+let current=null,clock=null,seconds=0,total=0,score=0,shown=false,weak=[],audioCtx=null,round=0;
+function names(){return $('notation').value==='flat'?pitchFlat:pitchSharp}
+function note(n){return names()[((n%12)+12)%12]}
+function label(c){return note(c.root)+defs[c.type].suffix}
+function stop(){if(clock){clearInterval(clock);clock=null}}
+function setBar(p){$('bar').style.width=Math.max(0,Math.min(100,p))+'%'}
+function drawQuestion(){
+ stop();shown=false;round++;$('answer').hidden=true;
+ let mode=$('level').value, pool=mode==='weak'?weak.map(x=>x.key):groups[mode]||groups.seventh;
+ if(!pool.length){$('question').textContent='苦手コードなし';$('countdown').textContent='答えを見て苦手コードを登録してください';$('status').textContent='READY';return}
+ let key=pool[Math.floor(Math.random()*pool.length)],type,root;
+ if(mode==='weak'){let p=key.split('|');root=Number(p[0]);type=p[1]}else{root=Math.floor(Math.random()*12);type=key}
+ current={root,type};$('question').textContent=label(current);$('modeLabel').textContent=mode==='weak'?'苦手コード':mode==='triad'?'基本（三和音）':mode==='jazz'?'ジャズ応用':mode==='all'?'全コード':'セブンスコード';
+ $('status').textContent='QUESTION '+round;
+ let d=$('delay').value;seconds=d==='manual'?0:Number(d);
+ $('countdown').textContent=d==='manual'?'準備ができたら答えを見る':seconds+'秒後に答えを表示';
+ setBar(100);
+ if(d!=='manual'){let full=seconds;clock=setInterval(()=>{seconds--; $('countdown').textContent=seconds>0?seconds+'秒後に答えを表示':'答えを表示します';setBar(seconds/full*100);if(seconds<=0){stop();reveal()}},1000)}
+}
+function reveal(){
+ if(shown||!current)return;shown=true;stop();total++;$('total').textContent=total;$('status').textContent='ANSWER';
+ let d=defs[current.type],notes=d.ints.map(i=>note(current.root+i));$('notes').textContent=notes.join('　・　');
+ $('detail').innerHTML='<b>'+d.label+'</b><br>構成音：'+d.formula+'<br>右手の指番号の目安：'+(d.ints.length===3?'1・3・5（親指・中指・小指）':'1・2・3・5（親指・人差し指・中指・小指）');
+ renderKeys(d.ints);$('answer').hidden=false;$('countdown').textContent='音と鍵盤の位置を確認しましょう';setBar(0);
+}
+function renderKeys(intervals){
+ const kb=$('keyboard');kb.innerHTML='';let count=$('range').value==='two'?24:15;
+ let active=new Set(intervals.map(i=>(current.root+i)%12));
+ for(let i=0;i<count;i++){let pc=i%12,el=document.createElement('div');el.className='whitekey'+(active.has(pc)?' active':'');el.innerHTML='<span class="lab">'+note(pc)+'</span>';kb.appendChild(el)}
+ const blackPC=[1,3,6,8,10];let whiteIndex=0;
+ for(let i=0;i<count;i++){let pc=i%12;if(blackPC.includes(pc)){let el=document.createElement('div');el.className='blackkey'+(active.has(pc)?' active':'');let pos=(whiteIndex-.5)/count*100;el.style.left=pos+'%';el.innerHTML='<span class="lab">'+note(pc)+'</span>';kb.appendChild(el)}else whiteIndex++}
+}
+function playChord(){
+ if(!current)return;
+ try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();defs[current.type].ints.forEach((i,k)=>{let osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='triangle';osc.frequency.value=261.63*Math.pow(2,(current.root+i)/12);gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.12,audioCtx.currentTime+.03);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+1.25);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(audioCtx.currentTime+k*.025);osc.stop(audioCtx.currentTime+1.3)})}catch(e){alert('この端末では音声を再生できませんでした')}
+}
+function renderWeak(){let box=$('weakList');box.innerHTML='';if(!weak.length){box.innerHTML='<span>まだ登録されていません</span>';return}weak.forEach(c=>{let s=document.createElement('span');s.textContent=label({root:c.root,type:c.type});box.appendChild(s)})}
+$('reveal').addEventListener('click',reveal);
+$('next').addEventListener('click',drawQuestion);
+$('level').addEventListener('change',drawQuestion);
+$('delay').addEventListener('change',drawQuestion);
+$('notation').addEventListener('change',()=>{if(current){$('question').textContent=label(current);if(shown){$('notes').textContent=defs[current.type].ints.map(i=>note(current.root+i)).join('　・　');renderKeys(defs[current.type].ints)} }});
+$('range').addEventListener('change',()=>{if(shown)renderKeys(defs[current.type].ints)});
+$('play').addEventListener('click',playChord);
+$('mark').addEventListener('click',()=>{if(!current)return;let key=current.root+'|'+current.type;if(!weak.some(x=>x.key===key))weak.push({key,root:current.root,type:current.type});renderWeak();$('mark').textContent='✓ 苦手リストに登録済み'});
+$('clearWeak').addEventListener('click',()=>{weak=[];renderWeak();if($('level').value==='weak')drawQuestion()});
+drawQuestion();
+})();
+</script>
+</body>
+</html>
