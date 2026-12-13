@@ -92,8 +92,8 @@ function reveal(){
 function renderKeys(intervals){
  const kb=$('keyboard');kb.innerHTML='';
  const whitePC=[0,2,4,5,7,9,11];
- const oct=$('range').value==='two'?2:1;
- const maxSemis=12*oct;
+ // 9thコードの最高音まで表示できるよう、C4からD#6まで用意する
+ const maxSemis=26;
  const active=new Set(intervals.map(i=>current.root+i));
  const whiteSemis=[];
  for(let s=0;s<=maxSemis;s++){
@@ -101,13 +101,13 @@ function renderKeys(intervals){
   if(whitePC.includes(pc)){
    const el=document.createElement('div');
    el.className='whitekey'+(active.has(s)?' active':'');
-   const octaveLabel=(s===0?'4':s===12?'5':'');
-   el.innerHTML='<span class="lab">'+note(pc)+octaveLabel+'</span>';
+   el.innerHTML='<span class="lab">'+note(pc)+'</span>';
    kb.appendChild(el);
    whiteSemis.push(s);
   }
  }
- kb.style.minWidth=oct===1?'280px':'560px';
+ kb.style.minWidth='700px';
+ kb.style.maxWidth='700px';
  const whiteCount=whiteSemis.length;
  for(let s=0;s<maxSemis;s++){
   const pc=s%12;
